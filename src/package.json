@@ -2,7 +2,7 @@
   "name": "wave-warp",
   "displayName": "Wave Warp",
   "description": "Animated wave distortions and shading for sprites. Edit > FX > Wave Warp...",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "author": { "name": "wave-warp-plugin contributors" },
   "license": "MIT",
   "categories": ["Scripts"],

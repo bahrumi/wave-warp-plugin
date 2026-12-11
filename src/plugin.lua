@@ -393,7 +393,7 @@ end
 -- Dialog
 ------------------------------------------------------------------------------
 
-local PREVIEW_W, PREVIEW_H = 240, 180
+local PREVIEW_W, PREVIEW_H = 160, 96
 
 local function indexOf(list, v)
   for i, x in ipairs(list) do if x == v then return i end end
@@ -597,7 +597,7 @@ local function showDialog()
   }
 
   dlg:canvas {
-    id = "preview", width = PREVIEW_W, height = PREVIEW_H,
+    id = "preview", width = PREVIEW_W, height = PREVIEW_H, vexpand = false,
     onpaint = paint,
   }
   dlg:newrow()
@@ -617,12 +617,68 @@ local function showDialog()
       preview.idx = (preview.idx % preview.count) + 1
       dlg:repaint(); updateFrameLabel()
     end }
+  dlg:newrow()
   dlg:combobox { id = "zoom", label = "Zoom", option = "Fit",
     options = { "Fit", "1x", "2x", "3x", "4x", "6x", "8x" },
     onchange = function() zoom = dlg.data.zoom; dlg:repaint() end }
 
-  dlg:separator { text = "Presets" }
+  dlg:tab { text = "Wave" }
+  dlg:combobox { id = "waveType", label = "Wave Type", option = params.waveType,
+    options = Core.WAVE_TYPES, onchange = onChange }
+  dlg:slider { id = "height", label = "Wave Height", min = 0, max = 64,
+    value = params.height, onchange = onChange }
+  dlg:slider { id = "width", label = "Wave Width", min = 1, max = 512,
+    value = params.width, onchange = onChange }
+  dlg:slider { id = "direction", label = "Direction", min = 0, max = 359,
+    value = params.direction, onchange = onChange }
+  dlg:slider { id = "speed", label = "Wave Speed", min = -10, max = 10,
+    value = params.speed, onchange = onChange }
+  dlg:slider { id = "phase", label = "Phase", min = 0, max = 359,
+    value = params.phase, onchange = onChange }
+  dlg:number { id = "seed", label = "Noise Seed", text = tostring(params.seed),
+    decimals = 0, onchange = onChange }
+
+  dlg:tab { text = "Edges" }
+  dlg:combobox { id = "pinning", label = "Pinning", option = params.pinning,
+    options = Core.PIN_TYPES, onchange = onChange }
+  dlg:slider { id = "pinFalloff", label = "Pin Falloff %", min = 5, max = 100,
+    value = params.pinFalloff, onchange = onChange }
+
+  dlg:combobox { id = "edgeMode", label = "Edges", option = params.edgeMode,
+    options = Core.EDGE_MODES, onchange = onChange }
+  dlg:check { id = "antialias", label = "Anti-aliasing", text = "Smooth sampling",
+    selected = params.antialias, onclick = onChange }
+
+  dlg:tab { text = "Light" }
+  dlg:check { id = "shading", label = "Shading", text = "Enabled",
+    selected = params.shading, onclick = onChange }
+  dlg:combobox { id = "shadingMode", label = "Mode", option = params.shadingMode,
+    options = Core.SHADING_MODES, onchange = onChange }
+  dlg:slider { id = "lightAngle", label = "Light Angle", min = 0, max = 359,
+    value = params.lightAngle, onchange = onChange }
+  dlg:slider { id = "highlight", label = "Highlight %", min = 0, max = 100,
+    value = params.highlight, onchange = onChange }
+  dlg:slider { id = "shadow", label = "Shadow %", min = 0, max = 100,
+    value = params.shadow, onchange = onChange }
+  dlg:slider { id = "bands", label = "Detail Bands", min = 1, max = 8,
+    value = params.bands, onchange = onChange }
+  dlg:color { id = "highlightColor", label = "Light Color",
+    color = tableToColor(params.highlightColor), onchange = onChange }
+  dlg:color { id = "shadowColor", label = "Shadow Color",
+    color = tableToColor(params.shadowColor), onchange = onChange }
+
+  dlg:tab { text = "Frames" }
+  dlg:combobox { id = "sourceMode", label = "Source", option = params.sourceMode,
+    options = Core.SOURCE_MODES, onchange = onChange }
+  dlg:number { id = "frames", label = "Frames", text = tostring(params.frames),
+    decimals = 0, onchange = onChange }
+  dlg:number { id = "duration", label = "Duration (ms)", text = tostring(params.duration),
+    decimals = 0, onchange = onChange }
+  dlg:label { label = "Layers", text = tostring(#layers) }
+
+  dlg:tab { text = "Presets" }
   dlg:combobox { id = "preset", label = "Preset", options = presetNames() }
+  dlg:newrow()
   dlg:button { text = "Load", onclick = function()
       local p = findPreset(dlg.data.preset)
       if p then
@@ -655,62 +711,7 @@ local function showDialog()
       end
     end }
 
-  dlg:separator { text = "Wave" }
-  dlg:combobox { id = "waveType", label = "Wave Type", option = params.waveType,
-    options = Core.WAVE_TYPES, onchange = onChange }
-  dlg:slider { id = "height", label = "Wave Height", min = 0, max = 64,
-    value = params.height, onchange = onChange }
-  dlg:slider { id = "width", label = "Wave Width", min = 1, max = 512,
-    value = params.width, onchange = onChange }
-  dlg:slider { id = "direction", label = "Direction", min = 0, max = 359,
-    value = params.direction, onchange = onChange }
-  dlg:slider { id = "speed", label = "Wave Speed", min = -10, max = 10,
-    value = params.speed, onchange = onChange }
-  dlg:slider { id = "phase", label = "Phase", min = 0, max = 359,
-    value = params.phase, onchange = onChange }
-  dlg:number { id = "seed", label = "Noise Seed", text = tostring(params.seed),
-    decimals = 0, onchange = onChange }
-
-  dlg:separator { text = "Pinning" }
-  dlg:combobox { id = "pinning", label = "Pinning", option = params.pinning,
-    options = Core.PIN_TYPES, onchange = onChange }
-  dlg:slider { id = "pinFalloff", label = "Pin Falloff %", min = 5, max = 100,
-    value = params.pinFalloff, onchange = onChange }
-
-  dlg:separator { text = "Rendering" }
-  dlg:combobox { id = "edgeMode", label = "Edges", option = params.edgeMode,
-    options = Core.EDGE_MODES, onchange = onChange }
-  dlg:check { id = "antialias", label = "Anti-aliasing", text = "Smooth sampling",
-    selected = params.antialias, onclick = onChange }
-
-  dlg:separator { text = "Shading" }
-  dlg:check { id = "shading", label = "Shading", text = "Enable light & shadow",
-    selected = params.shading, onclick = onChange }
-  dlg:combobox { id = "shadingMode", label = "Mode", option = params.shadingMode,
-    options = Core.SHADING_MODES, onchange = onChange }
-  dlg:slider { id = "lightAngle", label = "Light Angle", min = 0, max = 359,
-    value = params.lightAngle, onchange = onChange }
-  dlg:slider { id = "highlight", label = "Highlight %", min = 0, max = 100,
-    value = params.highlight, onchange = onChange }
-  dlg:slider { id = "shadow", label = "Shadow %", min = 0, max = 100,
-    value = params.shadow, onchange = onChange }
-  dlg:slider { id = "bands", label = "Detail Bands", min = 1, max = 8,
-    value = params.bands, onchange = onChange }
-  dlg:color { id = "highlightColor", label = "Light Color",
-    color = tableToColor(params.highlightColor), onchange = onChange }
-  dlg:color { id = "shadowColor", label = "Shadow Color",
-    color = tableToColor(params.shadowColor), onchange = onChange }
-
-  dlg:separator { text = "Animation" }
-  dlg:combobox { id = "sourceMode", label = "Source", option = params.sourceMode,
-    options = Core.SOURCE_MODES, onchange = onChange }
-  dlg:number { id = "frames", label = "Frames", text = tostring(params.frames),
-    decimals = 0, onchange = onChange }
-  dlg:number { id = "duration", label = "Duration (ms)", text = tostring(params.duration),
-    decimals = 0, onchange = onChange }
-  dlg:label { label = "Layers", text = (#layers == 1) and layers[1].name
-    or (#layers .. " layers") }
-
+  dlg:endtabs { selected = "Wave" }
   dlg:separator()
   dlg:button { id = "generate", text = "Generate", onclick = function()
       readParams()
@@ -725,7 +726,7 @@ local function showDialog()
       else
         app.activeFrame = sprite.frames[baseFrame]
         dlg:modify { id = "status", text = string.format(
-          "Generated %d cel(s) over %d frame(s). Ctrl+Z undoes it in one step.",
+          "Generated %d cels / %d frames.",
           n, #plan) }
       end
     end }
@@ -738,14 +739,14 @@ local function showDialog()
     end }
   dlg:button { id = "close", text = "Close", onclick = function() dlg:close() end }
   dlg:newrow()
-  dlg:label { id = "status", text = "Generate replaces the cels on the target frames." }
+  dlg:label { id = "status", text = "Replaces target cels. Ctrl+Z to undo." }
 
   readParams()
   updateEnabled()
   preview.count = math.max(1, #framePlan(sprite, params, baseFrame))
   updateFrameLabel()
   restartTimer()
-  dlg:show { wait = false }
+  dlg:show { wait = false, autoscrollbars = true }
 end
 
 ------------------------------------------------------------------------------

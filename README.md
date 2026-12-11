@@ -21,7 +21,9 @@ dela pediram.
 
 1. Selecione uma ou mais camadas (grupos também funcionam) e vá até o frame de origem.
 2. Abra **Edit > FX > Wave Warp...**
-3. Ajuste os parâmetros vendo a **prévia animada ao vivo**.
+3. Ajuste os parâmetros nas abas **Wave**, **Edges**, **Light**, **Frames** e **Presets**,
+   acompanhando a **prévia animada ao vivo**. Use a rolagem quando o conteúdo
+   ultrapassar o espaço disponível.
 4. Clique em **Generate**. Tudo é feito em uma única transação: um `Ctrl+Z` desfaz.
 5. **Reset** restaura os parâmetros padrão.
 

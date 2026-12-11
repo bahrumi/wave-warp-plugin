@@ -138,6 +138,7 @@ function Dialog(opts)
   local function add(kind, t)
     t = t or {}
     t.kind = kind
+    t.tab = d.activeTab
     if t.id then d.widgets[t.id] = t end
     table.insert(d.order, t)
     return d
@@ -147,6 +148,15 @@ function Dialog(opts)
     d[k] = function(self, t) return add(k, t) end
   end
   function d:newrow() return self end
+  function d:tab(t)
+    self.activeTab = t.text
+    return self
+  end
+  function d:endtabs(t)
+    self.activeTab = nil
+    self.selectedTab = t.selected
+    return self
+  end
   function d:modify(t)
     local w = self.widgets[t.id]
     assert(w, "modify: unknown widget " .. tostring(t.id))
@@ -167,7 +177,12 @@ function Dialog(opts)
       end
     end
   end
-  function d:show() self.shown = true; self:repaint(); return self end
+  function d:show(opts)
+    self.shown = true
+    self.showOptions = opts
+    self:repaint()
+    return self
+  end
   function d:close()
     if self.opts.onclose then self.opts.onclose() end
     self.closed = true

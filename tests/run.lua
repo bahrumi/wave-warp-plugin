@@ -279,6 +279,12 @@ test("full dialog flow: preview, presets, generate, reset", function()
   assert(d.shown, "dialog not shown")
   assert(mock.lastPaint and mock.lastPaint.draws == 1, "preview not drawn")
   local w = d.widgets
+  assert(d.showOptions.autoscrollbars, "scrollbars must be enabled when the dialog overflows")
+  assert(d.selectedTab == "Wave")
+  assert(w.waveType.tab == "Wave" and w.pinning.tab == "Edges")
+  assert(w.shading.tab == "Light" and w.frames.tab == "Frames" and w.preset.tab == "Presets")
+  assert(w.preview.tab == nil and w.generate.tab == nil and w.close.tab == nil,
+    "preview and actions must be accessible from every tab")
 
   -- timer ticks advance the preview
   local tm = mock.lastTimer
