@@ -1,0 +1,34 @@
+name: Publish Wave Warp v1.0.0
+on:
+  push:
+    branches: [publish-wave-warp-v1.0.0]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: b611e01b408d25562eda6950de863189ea77f199
+      - run: sudo apt-get update && sudo apt-get install -y lua5.4 zip
+      - run: |
+          luac5.4 -p src/core.lua src/plugin.lua
+          lua5.4 tests/run.lua
+          ./build.sh
+          unzip -t dist/wave-warp.aseprite-extension
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v1.0.0 dist/wave-warp.aseprite-extension \
+            --target b611e01b408d25562eda6950de863189ea77f199 \
+            --title 'Wave Warp v1.0.0' --notes-file - <<'NOTES'
+          Primeira versão do Wave Warp para Aseprite, com animação de distorção em onda, sombreamento e prévia animada.
+
+          ## Instalação
+
+          Requer Aseprite 1.3 ou mais recente. Baixe `wave-warp.aseprite-extension` e abra o arquivo no Aseprite ou instale-o em **Edit > Preferences > Extensions > Add Extension**.
+
+          Depois da instalação, acesse **Edit > FX > Wave Warp...**.
+          NOTES
